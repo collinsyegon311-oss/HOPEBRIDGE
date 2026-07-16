@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — HopeBridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="admin-login-shell">
+  <div class="admin-login-card">
+    <div class="admin-login-badge">&#128274;</div>
+    <h1 style="font-size:1.5rem;">Admin Login</h1>
+    <p style="color:var(--text-muted); margin-bottom:26px;">Sign in to manage applications, donations, and users.</p>
+
+    <div class="alert alert-error" id="form-alert"></div>
+
+    <form id="admin-login-form" novalidate>
+      <div class="field">
+        <label for="admin-email">Admin email</label>
+        <input class="input" type="email" id="admin-email" data-error-for="admin-email-error" placeholder="admin@hopebridge.org">
+        <span class="error-text" id="admin-email-error"></span>
+      </div>
+      <div class="field">
+        <label for="admin-password">Password</label>
+        <input class="input" type="password" id="admin-password" data-error-for="admin-password-error" placeholder="Enter password">
+        <span class="error-text" id="admin-password-error"></span>
+      </div>
+      <button type="submit" class="btn btn-block btn-lg" style="background:var(--navy); color:#fff;">Log In</button>
+    </form>
+
+    <p class="auth-foot-link" style="font-size:.78rem; color:var(--text-soft);">
+      Demo credentials: <strong>admin@hopebridge.org</strong> / <strong>Admin@123</strong>
+    </p>
+    <p class="auth-foot-link"><a href="index.html">&larr; Back to main site</a></p>
+  </div>
+</div>
+
+<script src="admin-auth.js"></script>
+<script src="utils.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (HBAdmin.currentAdmin()) {
+      window.location.href = "admin-dashboard.html";
+      return;
+    }
+
+    const form = document.getElementById("admin-login-form");
+    const emailInput = document.getElementById("admin-email");
+    const passwordInput = document.getElementById("admin-password");
+    const formAlert = document.getElementById("form-alert");
+
+    [emailInput, passwordInput].forEach(input => input.addEventListener("input", () => hbClearFieldError(input)));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      formAlert.classList.remove("show");
+      let valid = true;
+
+      if (!hbValidEmail(emailInput.value.trim())) { hbShowFieldError(emailInput, "Enter a valid email address."); valid = false; }
+      if (!passwordInput.value) { hbShowFieldError(passwordInput, "Enter your password."); valid = false; }
+      if (!valid) return;
+
+      const result = HBAdmin.login(emailInput.value.trim(), passwordInput.value);
+      if (!result.ok) {
+        formAlert.textContent = result.message;
+        formAlert.classList.add("show");
+        return;
+      }
+      window.location.href = "admin-dashboard.html";
+    });
+  });
+</script>
+</body>
+</html>
